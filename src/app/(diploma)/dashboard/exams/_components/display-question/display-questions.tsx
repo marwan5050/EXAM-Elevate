@@ -31,7 +31,7 @@ type Props = {
 
 type  UserAnswer = {
   questionId: string;
-  correct: string; // key المختار
+  correct: string; 
 }
 
 export default function DisplayQuestions({ exID, slug }: Props) {
@@ -49,16 +49,16 @@ export default function DisplayQuestions({ exID, slug }: Props) {
       setLoading(true);
       setError(null);
 
-      const questionsRes = await fetch(`/api/exams/get-questions?id=${exID}`, {
-        cache: "no-store",
-      });
+      const questionsRes = await fetch(`/api/exams/get-questions?id=${exID}`);
 
       if (!questionsRes.ok) {
         throw new Error(`Failed to fetch: ${questionsRes.status}`);
       }
 
       const result = await questionsRes.json();
-      console.log('quiz data', result);
+      
+      localStorage.setItem('question&answers' , JSON.stringify( result?.data.questions));
+      localStorage.setItem('queNumber' , JSON.stringify(result?.data.questions.length));
       
       setData(result);
     } catch (err) {
@@ -86,7 +86,6 @@ export default function DisplayQuestions({ exID, slug }: Props) {
   });
 };
 
-console.log('user answer' , userAnswers)
 
   // 🟢 1) Restore saved question index on component mount
   useEffect(() => {

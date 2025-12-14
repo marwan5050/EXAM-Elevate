@@ -7,17 +7,24 @@ import {
   PaginationItem,
 } from "@/components/ui/pagination";
 
-
+import { Spinner } from '@/components/ui/spinner';
 
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 
+
+type UserAnswer = {
+  questionId: string;
+  correct: string;
+};
+
+
 type Props = {
   currentIndex: number;
   total: number;
   duration: number; // minutes
-  userAnswers: [];
+  userAnswers: UserAnswer[];
   exID : string;
   onNext: () => void;
   onPrevious: () => void;
@@ -46,6 +53,8 @@ export default function QuestionsPaginations({
   const [progress, setProgress] = useState(0);
   const totalSeconds = duration * 60;
   const [timeLeft, setTimeLeft] = useState(totalSeconds);
+  const [loading, setLoading] = useState(false);
+
 
   const isFirst = currentIndex === 0;
   const isLast = currentIndex === total - 1;
@@ -102,7 +111,7 @@ localStorage.setItem("current_exam_id", exID);
     sessionStorage.clear();   
   };
 
-  // ⭐ حساب الوقت المتبقي حسب reload
+  // ⭐  reload and timeleft
   const initTimer = () => {
     const storedStart = sessionStorage.getItem("exam_start");
 
@@ -126,58 +135,9 @@ localStorage.setItem("current_exam_id", exID);
     }
   };
 
-  // // ⭐ التايمر + progress
-  // useEffect(() => {
-  //   const initialLeft = initTimer();
-  //   setTimeLeft(initialLeft);
+  
 
-  //   // 🔥 حساب progress عند أول Load
-  //   const passed = totalSeconds - initialLeft;
-  //   const initialProgress = (passed / totalSeconds) * 100;
-  //   setProgress(initialProgress);
-
-  //   const interval = setInterval(() => {
-  //     // setTimeLeft(prev => {
-  //     //   if (prev <= 1) {
-  //     //     clearInterval(interval);
-  //     //     handleTimeFinished();
-  //     //     return 0;
-  //     //   }
-  //     //   return prev - 1;
-  //     // });
-
-  //     setTimeLeft(prev => {
-  //       const next = prev - 1;
-
-  //       sessionStorage.setItem(
-  //     `exam_time_left_${exID}`,
-  //     next.toString()
-  //    );
-
-  // if (next <= 0) {
-  //   clearInterval(interval);
-  //   handleTimeFinished();
-  //   return 0;
-  // }
-
-  // return next;
-  //      });
-
-  //     setProgress(prev => {
-  //       const next = prev + (100 / totalSeconds);
-  //       return next >= 100 ? 100 : next;
-  //     });
-
-  //   }, 1000);
-
-  //   return () => clearInterval(interval);
-  // }, [timeLeft]);
-
-
-
-
-
-  // // ⭐ التايمر + progress
+  // // ⭐ timer + progress
   useEffect(() => {
   const initialLeft = initTimer();
   setTimeLeft(initialLeft);
@@ -210,7 +170,7 @@ localStorage.setItem("current_exam_id", exID);
   }, 1000);
 
   return () => clearInterval(interval);
-}, []); // 👈 مهم جدًا
+}, []); 
 
 
 
@@ -221,10 +181,21 @@ localStorage.setItem("current_exam_id", exID);
     return `${minutes}:${seconds}`;
   };
 
-  const handleNextClick = () => {
-    if (isLast) return handleTimeFinished();
-    onNext();
+  
+  // handle next button cases
+  const handleNextClick = async () => {
+    if (isLast) {
+      setLoading(true);
+      try {
+        await handleTimeFinished();    
+      } finally {
+        setLoading(false);
+      }
+    } else {
+      onNext();     
+    }
   };
+
 
   return (
     <div className="flex justify-between w-full">
@@ -261,15 +232,34 @@ localStorage.setItem("current_exam_id", exID);
           </div>
 
           <PaginationItem>
-            <button
-              onClick={handleNextClick}
-              className={`flex items-center justify-center w-[27rem] h-11 text-white
-                ${isLast ? "bg-green-500 hover:bg-green-400" : "bg-blue-600 hover:bg-blue-500"}
-              `}
-            >
-              {isLast ? "Finish" : "Next"}
-              <ChevronRight size={18} />
-            </button>
+             <button
+                onClick={handleNextClick}
+                disabled={loading}
+                className={`flex items-center justify-center gap-2 w-[27rem] h-11 text-white
+                  ${isLast ? "bg-green-500 hover:bg-green-400" : "bg-blue-600 hover:bg-blue-500"}
+                  disabled:opacity-70 disabled:cursor-not-allowed
+                `}
+                >
+                {isLast ? (
+                  loading ? (
+                    <>
+                      <Spinner className="size-5 text-gray-200" />
+                      Finishing...
+                    </>
+                  ) : (
+                    <>
+                      Finish
+                      <ChevronRight size={18} />
+                    </>
+                  )
+                ) : (
+                  <>
+                    Next
+                    <ChevronRight size={18} />
+                  </>
+                )}
+              </button>
+
           </PaginationItem>
 
         </PaginationContent>

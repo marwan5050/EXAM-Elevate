@@ -1,26 +1,12 @@
 "use client"
 
-import Image from "next/image";
-import logo from '@/assets/images/folder-code.png';
-import mainLogo from '@/assets/images/Final Logo 1.png';
-import avatar from '@/assets/images/Avatar.png';
 import Link from "next/link";
-import { GraduationCap } from "lucide-react";
 import { CircleUserRound } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { UserRound } from "lucide-react";
 import { Lock } from "lucide-react";
-import { MoreVerticalIcon } from "lucide-react"
- import {
-   DropdownMenu,
-   DropdownMenuTrigger,
-   DropdownMenuContent,
-   DropdownMenuItem,
- } from "@/components/ui/dropdown-menu"
-import { Button } from "@/components/ui/button";
+
 import { signOut } from "next-auth/react";
 import { LogOut } from "lucide-react";
-import { useRouter } from "next/navigation";
 
 
 
@@ -30,7 +16,6 @@ export default function AccounteSidenave() {
 
   const isActive = (route: string) => pathname === route;
 
-  const router = useRouter();
 
 
   return (
@@ -92,9 +77,6 @@ export default function AccounteSidenave() {
                                   />{" "}
                   <button onClick={() => signOut({ callbackUrl: "/login" })} className="text-red-600 font-normal text-sm cursor-pointer">Logout</button>
                  </div>
-                
-
-            
             </div>
   </>
   )
